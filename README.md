@@ -22,7 +22,7 @@ Unlike C++, which uses templates, **C_STL** utilises a centralised `datatype` en
 
 C_STL is a **header-only** library. You can either copy the headers into your project's local directory or install them system-wide for global access.
 
-#### 🐧 Linux (Debian, Ubuntu, etc.) & 🍎 MacOS
+#### For Linux (Debian, Ubuntu, etc.) & MacOS
 Open your terminal and run the following commands:
 
 ```bash
@@ -36,6 +36,15 @@ sudo mkdir -p /usr/local/include/cstl
 sudo cp C_STL/include/cstl/*.h /usr/local/include/cstl/
 
 ```
+
+For Windows (MinGW-w64 / MSYS2)
+1. Locate your Compiler Folder: Typically found at C:\MinGW\include or C:\msys64\mingw64\include.
+
+2. Copy the Library: - Navigate to your cloned C_STL/include/ folder.
+
+3. Copy the cstl folder.
+
+4. Paste it directly into your compiler's include directory.
 
 ## 📂 Detailed API Reference
 
