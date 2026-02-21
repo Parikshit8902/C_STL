@@ -48,32 +48,97 @@ For Windows (MinGW-w64 / MSYS2)
 
 ## 📂 Detailed API Reference
 
-### 1. Unordered Map (`c_umap.h`)
-A high-performance Hash Map using **Linear Probing** and **Tombstone Recycling**.
-
-
-
-| Function | Description |
-| :--- | :--- |
-| `umap_init` | Allocates bucket array and sets key/value types. |
-| `umap_insert` | Inserts or updates a key. Triggers resize at **0.7 load factor**. |
-| `umap_get` | Returns a `void*` to the value. Returns `NULL` if not found. |
-| `umap_remove` | Frees the key/value pair and marks the slot as `DELETED`. |
-
-### 2. Vector (`c_vector.h`)
+### 1. Vector (`c_vector.h`)
 A dynamic array that doubles in capacity when full.
 
+| Function | Description |
+| :--- | :--- |
+| `vector_init` | Initialises the vector. |
+| `vector_free` | Frees the allocated memory to the vector (it is the programmer's responsibility to call this function. |
+| `push_back` | Appends a copy of the data to the end. |
+| `pop_back` | Removes the last element and returns a `void*` to it. Type-casting should be done at the programmer's end. |
+| `vector_get` | Access to vector elements via index. |
+| `size_of_vec` | Returns the size of the vector. |
 
+### 2. Stack (`c_stack.h`)
+Implementation of a fixed-sized stack.
 
 | Function | Description |
 | :--- | :--- |
-| `push_back` | Appends a copy of the data to the end. |
-| `pop_back` | Removes the last element and returns a `void*` to it. |
-| `vector_get` | $O(1)$ access via index. |
-| `vector_init` | Supports an initial capacity to reduce reallocations. |
+| `stack_init` | Initialises the stack. |
+| `stack_free` | Frees the allocated memory to the stack (it is the programmer's responsibility to call this function. |
+| `stack_push` | Adds an element to the top of the stack. |
+| `stack_pop` | Removes the element at the top of the stack and returns a `void*` to it. Type-casting should be done at the programmer's end. |
+| `stack_top` | Returns a `void*` to the top-element of the stack. Type-casting should be done at the programmer's end. |
+| `stack_size` | Returns the size of the stack. |
 
 ### 3. Queue (`c_queue.h`)
 Implemented as a **Circular Buffer** to provide $O(1)$ Enqueue and Dequeue operations.
+
+| Function | Description |
+| :--- | :--- |
+| `queue_init` | Initialises the queue. |
+| `queue_free` | Frees the allocated memory to the queue (it is the programmer's responsibility to call this function. |
+| `queue_push` | Adds an element to the back of the queue. |
+| `queue_pop` | Removes the element at the front of the queue and returns a `void*` to it. Type-casting should be done at the programmer's end. |
+| `queue_size` | Returns the size of the queue. |
+
+### 4. Reverse (`c_reverse.h`)
+Reverses the contents of the container using a two-pointer approach.
+
+```bash
+static inline int c_reverse(void* data, size_t start, size_t end, size_t size_of_structure, datatype type)
+```
+Example
+
+```bash
+c_vector vector;
+vector_init(&vector, 10, TYPE_INT);
+
+//Pushing 10 elements into the vector
+
+//Reversing
+c_reverse(vector.data, 0, size_of_vec(&vector)-1, size_of_vec(&vector), TYPE_INT);
+```
+
+### 5. Sort (`c_sort.h`)
+Sort the contents of the container using the Quicksort algorithm.
+Flags: 0 for ascending order, 1 for descending order.
+
+```bash
+static inline int c_sort(void* data, size_t start, size_t end, size_t size_of_structure, int flg, datatype type)
+```
+Example
+
+```bash
+c_vector vector;
+vector_init(&vector, 10, TYPE_INT);
+
+//Pushing 10 elements into the vector
+
+//Sorting in ascending order
+c_sort(vector.data, 0, size_of_vec(&vector)-1, size_of_vec(&vector), 0, TYPE_INT);
+```
+
+### 6. String (`c_string.h`)
+Mutable String implementation.
+
+Initialisation - It is the programmer's responsibility to do this step, as it ensures that the string doesnot contain garbage values.
+```bash
+c_string str = C_STRING_INIT;
+```
+
+| Function | Description |
+| :--- | :--- |
+| `string` | Initialises the string. |
+| `print_string` | Prints the contents of the string. |
+| `str_val` | Used to change a character at the specified index. |
+| `str_add` | Appends a character at the end of the string. |
+| `str_concat` | Appends two strings and stores the resultant string in the first string. |
+| `strsize` | Returns the size of the string. |
+| `free_string` | Frees the memory allocated to the string. It is the programmer's responsibility to call this function. |
+
+
 
 
 
