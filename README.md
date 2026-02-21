@@ -35,8 +35,7 @@ sudo mkdir -p /usr/local/include/cstl
 # Move all headers to the system path
 sudo cp C_STL/include/cstl/*.h /usr/local/include/cstl/
 
-```bash
-
+```
 
 ## 📂 Detailed API Reference
 
