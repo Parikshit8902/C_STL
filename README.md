@@ -1,4 +1,4 @@
-# C_STL: A Generic Header-Only Container Library for C, an attempt to make an STL-like library for C. 
+# C_STL: A Generic Header-Only Container Library, an attempt to make an STL-like library for C. 
 
 **C_STL** is a portable, type-agnostic container library implemented in pure C (C99). It provides high-level data structures like Vectors, Hash Maps, Sets, Stacks, Queues and Strings with a focus on ease of use, memory safety, and zero-dependency integration.
 
@@ -28,6 +28,14 @@ C_STL is a **header-only** library. You can either copy the headers into your pr
 3. **Include in your code:** `#include <cstl/cstl.h>`
 
 For Windows, you can also directly copy the folder containing all the individual header files and paste the folder into the **include** folder of your main compiler folder.
+🪟 Windows (MinGW-w64 / MSYS2)
+Locate your Compiler Folder: Typically found at C:\MinGW\include or C:\msys64\mingw64\include.
+
+Copy the Library: - Navigate to your cloned C_STL/include/ folder.
+
+Copy the cstl folder.
+
+Paste it directly into the compiler's include directory.
 
 ---
 
