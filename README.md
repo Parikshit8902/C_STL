@@ -1,10 +1,10 @@
 # C_STL: A Generic Header-Only Container Library, an attempt to make an STL-like library for C. 
 
-**C_STL** is a portable, type-agnostic container library implemented in pure C (C99). It provides high-level data structures like Vectors, Hash Maps, Sets, Stacks, Queues and Strings with a focus on ease of use, memory safety, and zero-dependency integration.
+**C_STL** is a portable container library implemented in pure C (C99). It provides high-level data structures like Vectors, Hash Maps, Sets, Stacks, Queues and Strings with a focus on ease of use, memory safety, and zero-dependency integration.
 
 ---
 
-## 🚀 The Core Philosophy: "The Datatype System"
+## ☀️ The Core Philosophy: "The Datatype System"
 
 Unlike C++, which uses templates, **C_STL** utilises a centralised `datatype` engine. When you initialise a container, you specify the type it will store. The library then handles internal memory offsets and operations to ensure **Type Safety** and **Value Semantics**.
 
@@ -20,24 +20,23 @@ Unlike C++, which uses templates, **C_STL** utilises a centralised `datatype` en
 
 ## 🛠️ Installation & Setup
 
-C_STL is a **header-only** library. You can either copy the headers into your project local directory or install them system-wide for global access.
+C_STL is a **header-only** library. You can either copy the headers into your project's local directory or install them system-wide for global access.
 
-### System-Wide Installation (Recommended)
-1. **Clone the repo:** `git clone https://github.com/yourusername/C_STL.git`
-2. **Move to system path:** `sudo cp -r C_STL/include/cstl /usr/local/include/`
-3. **Include in your code:** `#include <cstl/cstl.h>`
+#### 🐧 Linux (Debian, Ubuntu, etc.) & 🍎 MacOS
+Open your terminal and run the following commands:
 
-For Windows, you can also directly copy the folder containing all the individual header files and paste the folder into the **include** folder of your main compiler folder.
-🪟 Windows (MinGW-w64 / MSYS2)
-Locate your Compiler Folder: Typically found at C:\MinGW\include or C:\msys64\mingw64\include.
+```bash
+# Clone the repository
+git clone [https://github.com/yourusername/C_STL.git](https://github.com/yourusername/C_STL.git)
 
-Copy the Library: - Navigate to your cloned C_STL/include/ folder.
+# Create a central directory in the local include path
+sudo mkdir -p /usr/local/include/cstl
 
-Copy the cstl folder.
+# Move all headers to the system path
+sudo cp C_STL/include/cstl/*.h /usr/local/include/cstl/
 
-Paste it directly into the compiler's include directory.
+```bash
 
----
 
 ## 📂 Detailed API Reference
 
