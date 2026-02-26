@@ -4,7 +4,7 @@
 
 ---
 
-## ☀️ The Core Philosophy: "The Datatype System"
+## "The Datatype System"
 
 Unlike C++, which uses templates, **C_STL** utilises a centralised `datatype` engine. When you initialise a container, you specify the type it will store. The library then handles internal memory offsets and operations to ensure **Type Safety** and **Value Semantics**.
 
@@ -58,7 +58,7 @@ A dynamic array that doubles in capacity when full.
 | `push_back` | Appends a copy of the data to the end. | push_back(&my_vector, &value, TYPE_INT) |
 | `pop_back` | Removes the last element and returns a `void*` to it. Type-casting should be done at the programmer's end. | int x = *(int*)pop_Back(&my_vector) |
 | `vector_get` | Access to vector elements via index. | printf("%d\n", *(int*)vector_get(&my_vector, index) |
-| `size_of_vec` | Returns the size of the vector. | printf("%d", size_of_vec(&my_vector) |
+| `size_of_vec` | Returns the size of the vector. | printf("%d", size_of_vec(&my_vector)) |
 
 ### 2. Stack (`c_stack.h`)
 Implementation of a fixed-sized stack.
@@ -70,18 +70,18 @@ Implementation of a fixed-sized stack.
 | `stack_push` | Adds an element to the top of the stack. | stack_push(&my_stack, &value, TYPE_INT) |
 | `stack_pop` | Removes the element at the top of the stack and returns a `void*` to it. Type-casting should be done at the programmer's end. | int x = *(int*) stack_pop(&my_stack) |
 | `stack_top` | Returns a `void*` to the top-element of the stack. Type-casting should be done at the programmer's end. | int top = *(int*) stack_top(&my_stack) |
-| `stack_size` | Returns the size of the stack. | printf("%d\n", stack_size(&my_stack) |
+| `stack_size` | Returns the size of the stack. | printf("%d\n", stack_size(&my_stack)) |
 
 ### 3. Queue (`c_queue.h`)
 Implemented as a **Circular Buffer** to provide $O(1)$ Enqueue and Dequeue operations.
 
 | Function | Description | Snippet |
 | :--- | :--- | :--- |
-| `queue_init` | Initialises the queue. |
-| `queue_free` | Frees the allocated memory to the queue (it is the programmer's responsibility to call this function. |
-| `queue_push` | Adds an element to the back of the queue. |
-| `queue_pop` | Removes the element at the front of the queue and returns a `void*` to it. Type-casting should be done at the programmer's end. |
-| `queue_size` | Returns the size of the queue. |
+| `queue_init` | Initialises the queue. | queue_init(&my_queue, size, TYPE_INT) |
+| `queue_free` | Frees the allocated memory to the queue (it is the programmer's responsibility to call this function. | queue_free(&my_queue) |
+| `queue_push` | Adds an element to the back of the queue. | queue_push(&my_queue, &value, TYPE_INT) |
+| `queue_pop` | Removes the element at the front of the queue and returns a `void*` to it. Type-casting should be done at the programmer's end. | int x = *(int*) queue_pop(&my_queue) |
+| `queue_size` | Returns the size of the queue. | printf("%d\n", queue_size(&my_queue));
 
 ### 4. Reverse (`c_reverse.h`)
 Reverses the contents of the container using a two-pointer approach.
@@ -125,14 +125,14 @@ Mutable String implementation.
 
 Initialisation - It is the programmer's responsibility to do this step, as it ensures that the string doesnot contain garbage values.
 ```bash
-c_string str = C_STRING_INIT;
+c_string my_string = C_STRING_INIT;
 ```
 
-| Function | Description |
-| :--- | :--- |
-| `string` | Initialises the string. |
-| `print_string` | Prints the contents of the string. |
-| `str_val` | Used to change a character at the specified index. |
+| Function | Description | Snippet |
+| :--- | :--- | :--- |
+| `string` | Initialises the string. | string("Hello", &my_string) |
+| `print_string` | Prints the contents of the string. | print_string(&my_string) |
+| `str_val` | Used to change a character at the specified index. | 
 | `str_add` | Appends a character at the end of the string. |
 | `str_concat` | Appends two strings and stores the resultant string in the first string. |
 | `strsize` | Returns the size of the string. |
