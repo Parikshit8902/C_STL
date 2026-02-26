@@ -51,32 +51,32 @@ For Windows (MinGW-w64 / MSYS2)
 ### 1. Vector (`c_vector.h`)
 A dynamic array that doubles in capacity when full.
 
-| Function | Description |
-| :--- | :--- |
-| `vector_init` | Initialises the vector. |
-| `vector_free` | Frees the allocated memory to the vector (it is the programmer's responsibility to call this function. |
-| `push_back` | Appends a copy of the data to the end. |
-| `pop_back` | Removes the last element and returns a `void*` to it. Type-casting should be done at the programmer's end. |
-| `vector_get` | Access to vector elements via index. |
-| `size_of_vec` | Returns the size of the vector. |
+| Function | Description | Snippet |
+| :--- | :--- | :--- |
+| `vector_init` | Initialises the vector. | vector_init(&my_vector, size, TYPE_INT) |
+| `vector_free` | Frees the allocated memory to the vector (it is the programmer's responsibility to call this function. | vector_free(&my_vector) |
+| `push_back` | Appends a copy of the data to the end. | push_back(&my_vector, &value, TYPE_INT) |
+| `pop_back` | Removes the last element and returns a `void*` to it. Type-casting should be done at the programmer's end. | int x = *(int*)pop_Back(&my_vector) |
+| `vector_get` | Access to vector elements via index. | printf("%d\n", *(int*)vector_get(&my_vector, index) |
+| `size_of_vec` | Returns the size of the vector. | printf("%d", size_of_vec(&my_vector) |
 
 ### 2. Stack (`c_stack.h`)
 Implementation of a fixed-sized stack.
 
-| Function | Description |
-| :--- | :--- |
-| `stack_init` | Initialises the stack. |
-| `stack_free` | Frees the allocated memory to the stack (it is the programmer's responsibility to call this function. |
-| `stack_push` | Adds an element to the top of the stack. |
-| `stack_pop` | Removes the element at the top of the stack and returns a `void*` to it. Type-casting should be done at the programmer's end. |
-| `stack_top` | Returns a `void*` to the top-element of the stack. Type-casting should be done at the programmer's end. |
-| `stack_size` | Returns the size of the stack. |
+| Function | Description | Snippet |
+| :--- | :--- | :--- |
+| `stack_init` | Initialises the stack. | stack_init(&my_stack, size, TYPE_INT) |
+| `stack_free` | Frees the allocated memory to the stack (it is the programmer's responsibility to call this function. | stack_free(&my_stack) |
+| `stack_push` | Adds an element to the top of the stack. | stack_push(&my_stack, &value, TYPE_INT) |
+| `stack_pop` | Removes the element at the top of the stack and returns a `void*` to it. Type-casting should be done at the programmer's end. | int x = *(int*) stack_pop(&my_stack) |
+| `stack_top` | Returns a `void*` to the top-element of the stack. Type-casting should be done at the programmer's end. | int top = *(int*) stack_top(&my_stack) |
+| `stack_size` | Returns the size of the stack. | printf("%d\n", stack_size(&my_stack) |
 
 ### 3. Queue (`c_queue.h`)
 Implemented as a **Circular Buffer** to provide $O(1)$ Enqueue and Dequeue operations.
 
-| Function | Description |
-| :--- | :--- |
+| Function | Description | Snippet |
+| :--- | :--- | :--- |
 | `queue_init` | Initialises the queue. |
 | `queue_free` | Frees the allocated memory to the queue (it is the programmer's responsibility to call this function. |
 | `queue_push` | Adds an element to the back of the queue. |
