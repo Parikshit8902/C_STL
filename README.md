@@ -33,7 +33,7 @@ git clone https://github.com/Parikshit8902/C_STL.git
 sudo mkdir -p /usr/local/include/cstl
 
 # Move all headers to the system path
-sudo cp C_STL/include/cstl/*.h /usr/local/include/cstl/
+sudo cp C_STL/cstl/*.h /usr/local/include/cstl/
 
 ```
 
