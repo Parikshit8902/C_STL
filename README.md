@@ -4,7 +4,7 @@
 
 ---
 
-## "The Datatype System"
+## The "Datatype" System
 
 Unlike C++, which uses templates, **C_STL** utilises a centralised `datatype` engine. When you initialise a container, you specify the type it will store. The library then handles internal memory offsets and operations to ensure **Type Safety** and **Value Semantics**.
 
@@ -18,7 +18,7 @@ Unlike C++, which uses templates, **C_STL** utilises a centralised `datatype` en
 
 ---
 
-## 🛠️ Installation & Setup
+## Installation & Setup
 
 C_STL is a **header-only** library. You can either copy the headers into your project's local directory or install them system-wide for global access.
 
