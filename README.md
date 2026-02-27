@@ -40,11 +40,16 @@ sudo cp C_STL/cstl/*.h /usr/local/include/cstl/
 For Windows (MinGW-w64 / MSYS2)
 1. Locate your Compiler Folder: Typically found at C:\MinGW\include or C:\msys64\mingw64\include.
 
-2. Copy the Library: - Navigate to your cloned C_STL/include/ folder.
+2. Copy the Library: - Navigate to your cloned C_STL/ folder.
 
-3. Copy the cstl folder.
+3. Copy the 'cstl' folder.
 
 4. Paste it directly into your compiler's include directory.
+
+You can then use the library in your code as below:
+```bash
+#include <cstl/cstl.h>
+```
 
 ## Detailed API Reference
 
