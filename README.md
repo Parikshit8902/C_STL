@@ -27,7 +27,7 @@ Open your terminal and run the following commands:
 
 ```bash
 # Clone the repository
-git clone [https://github.com/yourusername/C_STL.git](https://github.com/yourusername/C_STL.git)
+git clone https://github.com/Parikshit8902/C_STL.git
 
 # Create a central directory in the local include path
 sudo mkdir -p /usr/local/include/cstl
