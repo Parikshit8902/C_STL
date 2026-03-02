@@ -167,9 +167,28 @@ c_umap my_map;
 | `umap_resize` | Doubles the size of the umap when it reaches 70% of its original capacity. | (called internally) |
 | `umap_insert` | Adds a key-value pair. Updates the status of the bucket to OCCUPIED. | umap_insert(&my_map, &key, &value) |
 | `umap_get` | Used to retrieve the value stored at the key specified in the function. | int x = * (int*)umap_get(&my_map, &key) |
-| `umap_remove` | Returns the size of the string. Updates the status of the bucket to DELETED. | printf("%d\n", strsize(&my_string) |
+| `umap_remove` | Returns the size of the umap. Updates the status of the bucket to DELETED. | printf("%d\n", umap_size(&my_map) |
 | `umap_size` | Returns the size of the umap. | printf("%d\n", umap_size(&my_map) |
 | `umap_free` | Frees the memory allocated to the umap. | umap_free(&my_map) |
+
+### 8. Unordered Set (`c_uset.h`)
+Unordered Set implementation using linear probing technique for collision avoidance. Set resizes to twice its original capacity once it reaches 70% of its capacity. 'Buckets' store the key-value pairs, along with their status:
+OCCUPIED: The slot is already occupied, finds the next available slot.
+EMPTY: The slot is empty.
+DELETED: The slot was previously occupied, but the value has been removed - a special kind of EMPTY slot.
+```bash
+c_uset my_set;
+```
+| Function | Description | Snippet |
+| :--- | :--- | :--- |
+| `uset_init` | Initialises the set. | uset_init(&my_map, 10, TYPE_INT); //Specifying datatype of value |
+| `uset_hash` | Hash function using linear probing. | (called internally) |
+| `uset_resize` | Doubles the size of the uset when it reaches 70% of its original capacity. | (called internally) |
+| `uset_insert` | First checks if the value is already present, if not, then inserts it into the set. Updates the status of the bucket to OCCUPIED. | uset_insert(&my_map, &value) |
+| `uset_find` | Used to check if the value is present in the set. | uset_find(&my_set, &value) |
+| `uset_remove` | Removes the value from the set (if present). Updates the status of the bucket to DELETED. | uset_remove(&my_set, &value) |
+| `uset_size` | Returns the size of the uset. | printf("%d\n", uset_size(&my_set) |
+| `uset_free` | Frees the memory allocated to the umap. | uset_free(&my_set) |
 
 ---
 
