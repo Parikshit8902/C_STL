@@ -1,36 +1,32 @@
 #include <cstl/cstl.h>
 
-int main()
+int main(void)
 {
     // 1. Declaration and Initialisation.
     c_vector vector;
-    vector_init(&vector, 10, TYPE_INT);
+    if(vector_init(&vector, 10, TYPE_INT) != CSTL_SUCCESS) return 1;
 
     // 2. Insertion.
-    for(int i = 0; i < 10; i++) 
+    for(int i = 0; i < 10; i++)
     {
-        push_back(&vector, &i, TYPE_INT);
+        vector_push_back(&vector, &i, TYPE_INT);
     }
 
     // 3. Printing values - vector_get().
     printf("Vector elements: ");
-    for(size_t i = 0; i < size_of_vec(&vector); i++)
+    for(size_t i = 0; i < vector_size(&vector); i++)
     {
-        // Pass 'i', not '&i'
-        int* val = (int*)vector_get(&vector, i); 
+        int* val = (int*)vector_get(&vector, i);
         if(val) printf("%d ", *val);
     }
     printf("\n");
 
-    // 4. Pop and print
+    // 4. Pop and print. The popped element is copied into x.
     printf("Popped elements: ");
-    while(size_of_vec(&vector) > 0)
+    int x;
+    while(vector_pop_back(&vector, &x) == CSTL_SUCCESS)
     {
-        void* ptr = pop_back(&vector);
-        if(ptr) {
-            int x = *(int*)ptr;
-            printf("%d ", x);
-        }
+        printf("%d ", x);
     }
     printf("\n");
 

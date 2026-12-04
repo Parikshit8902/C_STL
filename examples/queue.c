@@ -1,29 +1,31 @@
-#include "cstl.h"
+#include <cstl/cstl.h>
 
-int main()
+int main(void)
 {
     //1. Declaration and initialisation.
     c_queue q;
-    queue_init(&q, 10, TYPE_INT);
+    if(queue_init(&q, 10, TYPE_INT) != CSTL_SUCCESS) return 1;
 
     //2. Insertion
-    for(int i=0;i<10;i++)
+    for(int i = 0; i < 10; i++)
     {
         queue_push(&q, &i, TYPE_INT);
     }
     //Checking for overflow.
     int x = 11;
-    queue_push(&q, &x, TYPE_INT);
+    int status = queue_push(&q, &x, TYPE_INT);
+    if(status != CSTL_SUCCESS) printf("Push failed: %s\n", cstl_strerror(status));
 
-    //3. Popoping elements from the queue
-    while(queue_size(&q) > 0)
+    //3. Popping elements from the queue
+    while(queue_pop(&q, &x) == CSTL_SUCCESS)
     {
-        int a = *(int*)queue_pop(&q);
-        printf("%d ", a);
+        printf("%d ", x);
     }
     printf("\n");
+
     //Checking for underflow.
-    x = *(int*)queue_pop(&q);
+    status = queue_pop(&q, &x);
+    if(status != CSTL_SUCCESS) printf("Pop failed: %s\n", cstl_strerror(status));
 
     //4. Cleanup
     queue_free(&q);

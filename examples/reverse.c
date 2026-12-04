@@ -1,29 +1,29 @@
-#include "cstl.h"
+#include <cstl/cstl.h>
 
-int main()
+int main(void)
 {
     //Using a vector
     c_vector vec;
-    vector_init(&vec, 10, TYPE_INT);
+    if(vector_init(&vec, 10, TYPE_INT) != CSTL_SUCCESS) return 1;
 
     //Pushing elements into the vector
-    for(int i=0;i<10;i++)
+    for(int i = 0; i < 10; i++)
     {
-        push_back(&vec, &i, TYPE_INT);
+        vector_push_back(&vec, &i, TYPE_INT);
     }
 
     //Printing the elements before reversing.
-    for(int i=0;i<size_of_vec(&vec);i++)
+    for(size_t i = 0; i < vector_size(&vec); i++)
     {
         printf("%d ", *(int*)vector_get(&vec, i));
     }
     printf("\n");
 
     //Reversing the vector.
-    c_reverse(vec.data, 0, size_of_vec(&vec)-1, 10, TYPE_INT);
+    c_reverse(vec.data, 0, vector_size(&vec) - 1, vector_size(&vec), TYPE_INT);
 
     //Printing the vector after reversing.
-    for(int i=0;i<size_of_vec(&vec);i++)
+    for(size_t i = 0; i < vector_size(&vec); i++)
     {
         printf("%d ", *(int*)vector_get(&vec, i));
     }

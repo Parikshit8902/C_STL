@@ -1,36 +1,38 @@
-#include "cstl.h"
+#include <cstl/cstl.h>
 
-int main()
+int main(void)
 {
     //Declaration and initialisation.
     c_string str = C_STRING_INIT;
-    string("Hello", &str);
+    if(string_init("Hello", &str) != CSTL_SUCCESS) return 1;
 
     //Printing the string.
-    print_string(&str);
+    string_print(&str);
 
     //Inserting a value at the end of the string.
-    str_add(&str, 'T');
-    print_string(&str);
+    string_add(&str, 'T');
+    string_print(&str);
 
     //Changing the value at a specific index.
-    str_val(&str, 'I', 5);
-    print_string(&str);
+    string_set(&str, 'I', 5);
+    string_print(&str);
 
     //Checking index out of bound condition
-    str_val(&str, 'A', 6);
+    int status = string_set(&str, 'A', 6);
+    if(status != CSTL_SUCCESS) printf("string_set failed: %s\n", cstl_strerror(status));
 
     //Concatenating two strings
     c_string str2 = C_STRING_INIT;
-    string(" There!", &str2);
-    str_concat(&str, &str2);
-    print_string(&str);
+    string_init(" There!", &str2);
+    string_concat(&str, &str2);
+    string_print(&str);
 
     //Printing the size of the string
-    printf("%d\n", strsize(&str));
+    printf("%lu\n", (unsigned long)string_size(&str));
 
     //Cleanup
-    free_string(&str);
+    string_free(&str);
+    string_free(&str2);
 
     return 0;
 }

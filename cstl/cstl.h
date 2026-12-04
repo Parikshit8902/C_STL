@@ -8,6 +8,15 @@
 #include<stddef.h>
 #include<string.h>
 
+//Allocation hooks. Every allocation the library makes goes through these macros.
+//To use your own allocator (or a failure-injecting one in tests), define all four before including cstl.h.
+#ifndef CSTL_MALLOC
+#define CSTL_MALLOC(size) malloc(size)
+#define CSTL_CALLOC(count, size) calloc((count), (size))
+#define CSTL_REALLOC(ptr, size) realloc((ptr), (size))
+#define CSTL_FREE(ptr) free(ptr)
+#endif
+
 //An enum of values that need to be defined explicitely for declaring the type of data stored in any data structure used in the C_STL library.
 typedef enum
 {
@@ -20,8 +29,8 @@ typedef enum
     TYPE_VOID_PTR
 } datatype;
 
-//Function to return the size of the type of data.
-static inline size_t _get_datatype_size(datatype type)
+//Internal: returns the size in bytes of one element of the given datatype, or 0 for an unknown datatype.
+static inline size_t cstl_internal_datatype_size(datatype type)
 {
     switch(type)
     {
@@ -36,11 +45,12 @@ static inline size_t _get_datatype_size(datatype type)
     }
 }
 
+//Status of a slot in the hash-based containers (c_umap, c_uset).
 typedef enum
 {
-    EMPTY,
-    OCCUPIED,
-    DELETED
+    CSTL_BUCKET_EMPTY,
+    CSTL_BUCKET_OCCUPIED,
+    CSTL_BUCKET_DELETED
 } bucket_status;
 
 #include "c_stl_status_codes.h"

@@ -1,6 +1,6 @@
-#include "cstl.h"
+#include <cstl/cstl.h>
 
-int main() 
+int main(void)
 {
     //1. Declaration and Initialisation.
     c_uset set;
@@ -19,7 +19,7 @@ int main()
             // Logic check: if size didn't increase, it was a duplicate
         }
     }
-    printf("\nFinal Size: %zu (Expected: 4 - A, B, C, D)\n\n", uset_size(&set));
+    printf("\nFinal Size: %lu (Expected: 4 - A, B, C, D)\n\n", (unsigned long)uset_size(&set));
 
     //Checking if unique elements exist.
     printf("--- 2. Existence Check (Find) ---\n");
@@ -40,7 +40,7 @@ int main()
     printf("\n--- 3. Removal & Re-insertion ---\n");
     char to_remove = 'B';
     uset_remove(&set, &to_remove);
-    printf("Removed 'B'. New Size: %zu\n", uset_size(&set));
+    printf("Removed 'B'. New Size: %lu\n", (unsigned long)uset_size(&set));
 
     if (!uset_find(&set, &to_remove)) 
     {
@@ -49,7 +49,7 @@ int main()
 
     char new_item = 'E';
     uset_insert(&set, &new_item);
-    printf("Inserted 'E'. Final Size: %zu\n", uset_size(&set));
+    printf("Inserted 'E'. Final Size: %lu\n", (unsigned long)uset_size(&set));
 
     //4. Cleanup
     printf("\n--- 4. Cleanup ---\n");

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unix:
+    name: ${{ matrix.cc }}${{ matrix.sanitize == '1' && ' + ASan/UBSan' || '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            sanitize: '0'
+          - cc: clang
+            sanitize: '0'
+          - cc: gcc
+            sanitize: '1'
+          - cc: clang
+            sanitize: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: make test CC=${{ matrix.cc }} SANITIZE=${{ matrix.sanitize }}
+      - name: Examples compile
+        run: make examples CC=${{ matrix.cc }} SANITIZE=${{ matrix.sanitize }}
+
+  msvc:
+    name: msvc
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Tests
+        shell: cmd
+        run: |
+          mkdir build
+          for %%f in (tests\test_*.c) do (
+            cl /nologo /std:c11 /W3 /WX /I. %%f /Fobuild\ /Febuild\%%~nf.exe || exit /b 1
+            build\%%~nf.exe || exit /b 1
+          )
+
+  no-printing:
+    name: library does not print
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only cstl_error and string_print may write to stdout
+        run: |
+          hits=$(grep -n 'printf\|puts(\|putchar(' cstl/*.h | grep -v '^[^:]*:[0-9]*: *//' || true)
+          echo "$hits"
+          count=$(printf '%s\n' "$hits" | grep -c . || true)
+          test "$count" -eq 2

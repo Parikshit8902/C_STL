@@ -1,6 +1,6 @@
-#include "cstl.h"
+#include <cstl/cstl.h>
 
-int main() 
+int main(void)
 {
     //1. Declaration and Initialisation.
     c_umap map;
@@ -54,7 +54,7 @@ int main()
 
     //4. Testing the resizing factor.
     printf("\n--- 4. Resizing Test ---\n");
-    printf("Initial Capacity: %zu, Current Size: %zu\n", map.capacity, umap_size(&map));
+    printf("Initial Capacity: %lu, Current Size: %lu\n", (unsigned long)map.capacity, (unsigned long)umap_size(&map));
     
     // Insert many more to trigger a resize (Load Factor > 0.7)
     for (int i = 10; i < 20; i++) 
@@ -63,7 +63,7 @@ int main()
         float v = (float)i;
         umap_insert(&map, &k, &v);
     }
-    printf("Capacity after heavy insertion: %zu, Current Size: %zu\n", map.capacity, umap_size(&map));
+    printf("Capacity after heavy insertion: %lu, Current Size: %lu\n", (unsigned long)map.capacity, (unsigned long)umap_size(&map));
 
     //5. Cleanup
     printf("\n--- 5. Cleanup ---\n");

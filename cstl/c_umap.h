@@ -1,10 +1,22 @@
 #ifndef C_UMAP
 #define C_UMAP
 
-//#include "cstl.h"
+//Unordered map: open addressing with linear probing.
+//c_umap map; - Declares a map.
+//umap_init(&map, capacity, key_datatype, value_datatype); - Initialises the map (capacity 16 if 0 is given).
+//umap_insert(&map, &key, &value); - Copies in a key-value pair, or updates the value if the key exists.
+//umap_get(&map, &key); - Returns a pointer to the value stored at key, or NULL.
+//umap_remove(&map, &key); - Removes the key-value pair.
+//umap_size(&map); - Returns the number of key-value pairs.
+//umap_free(&map); - Frees the map and every key and value it owns.
+//
+//Guarantees:
+//- Insert, get and remove are O(1) on average.
+//- Slots that are occupied or deleted never exceed 70% of the capacity, so probing always terminates.
+//- Pointers returned by umap_get stay valid until that key is removed or the map is freed.
 
 //Used to store the status of a key-value pair.
-typedef struct 
+typedef struct
 {
     void* key;
     void* value;
@@ -13,11 +25,12 @@ typedef struct
 
 //Unordered Map struct
 //Usage: c_umap map;
-typedef struct 
+typedef struct
 {
     c_umap_entry* buckets;
     size_t capacity;
-    size_t size;
+    size_t size; //Number of OCCUPIED buckets.
+    size_t deleted; //Number of DELETED buckets (tombstones). Cleared on every rehash.
     datatype key_type;
     datatype val_type;
 } c_umap;
@@ -27,208 +40,176 @@ typedef struct
 static inline int umap_init(c_umap* m, size_t cap, datatype key_type, datatype val_type)
 {
     if(!m) return CSTL_ERROR_NULL_PTR;
-    m->capacity = (cap>0)? cap:16;
 
+    m->buckets = NULL;
+    m->capacity = 0;
     m->size = 0;
+    m->deleted = 0;
     m->key_type = key_type;
     m->val_type = val_type;
+    if(cstl_internal_datatype_size(key_type) == 0 || cstl_internal_datatype_size(val_type) == 0) return CSTL_ERROR_TYPE_MISMATCH;
 
-    m->buckets = (c_umap_entry*)calloc(m->capacity, sizeof(c_umap_entry));
+    size_t capacity = (cap > 0) ? cap : 16;
+    m->buckets = (c_umap_entry*)CSTL_CALLOC(capacity, sizeof(c_umap_entry));
     if(!m->buckets) return CSTL_INIT_FAILED;
 
+    m->capacity = capacity;
     return CSTL_SUCCESS;
 }
 
-//Hash Function
+//Hash Function (djb2 over the key's bytes). Called internally.
 static inline size_t umap_hash(void* key, datatype type, size_t capacity)
 {
     size_t hash = 5381;
-    size_t key_size = _get_datatype_size(type);
+    size_t key_size = cstl_internal_datatype_size(type);
     unsigned char* p = (unsigned char*)key;
 
-    for(size_t i = 0;i < key_size;i++)
+    for(size_t i = 0; i < key_size; i++)
     {
         hash = ((hash << 5) + hash) + p[i];
     }
 
-    return hash%capacity;
+    return hash % capacity;
 }
 
-//Function that resizes the unordered_map when capacity > 70%
-static inline int umap_resize(c_umap* m)
+//Internal: moves every OCCUPIED entry into a fresh bucket array of new_capacity, dropping all tombstones.
+//On allocation failure the map is left unchanged.
+static inline int cstl_internal_umap_rehash(c_umap* m, size_t new_capacity)
 {
-    if(!m) return CSTL_ERROR_NOT_FOUND;
+    c_umap_entry* new_buckets = (c_umap_entry*)CSTL_CALLOC(new_capacity, sizeof(c_umap_entry));
+    if(!new_buckets) return CSTL_ERROR_ALLOC_FAIL;
 
-    size_t old_cap = m->capacity;
-    c_umap_entry* old_buckets = m->buckets;
-    
-    m->capacity = old_cap * 2; //Double the size.
-    
-    //Allocating the new bucket array.
-    m->buckets = (c_umap_entry*)calloc(m->capacity, sizeof(c_umap_entry));
-
-    //Restore original state if calloc fails
-    if(!m->buckets)
+    for(size_t i = 0; i < m->capacity; i++)
     {
-        m->buckets = old_buckets;
-        m->capacity = old_cap;
-        return CSTL_ERROR_ALLOC_FAIL;
-    }
-
-    m->size = 0; //Resetting the size, to be incremented during insertion.
-    
-    //Rehashing - Moving all the OCCUPIED entries into the new bucket array.
-    for(size_t i=0;i<old_cap;i++)
-    {
-        if(old_buckets[i].status == OCCUPIED)
+        if(m->buckets[i].status == CSTL_BUCKET_OCCUPIED)
         {
-            size_t index = umap_hash(old_buckets[i].key, m->key_type, m->capacity);
-
-            while(m->buckets[index].status == OCCUPIED)
+            size_t index = umap_hash(m->buckets[i].key, m->key_type, new_capacity);
+            while(new_buckets[index].status == CSTL_BUCKET_OCCUPIED)
             {
-                index = (index + 1) % (m->capacity);
+                index = (index + 1) % new_capacity;
             }
-
-            m->buckets[index] = old_buckets[i];
-            m->size++;
+            new_buckets[index] = m->buckets[i];
         }
     }
 
-    free(old_buckets);
+    CSTL_FREE(m->buckets);
+    m->buckets = new_buckets;
+    m->capacity = new_capacity;
+    m->deleted = 0;
     return CSTL_SUCCESS;
 }
 
-//Insert function
+//Doubles the capacity of the map and rehashes every entry. Called internally.
+static inline int umap_resize(c_umap* m)
+{
+    if(!m || !m->buckets) return CSTL_ERROR_NULL_PTR;
+    if(m->capacity > SIZE_MAX / 2 / sizeof(c_umap_entry)) return CSTL_ERROR_ALLOC_FAIL;
+    return cstl_internal_umap_rehash(m, m->capacity * 2);
+}
+
+//Internal: index of the OCCUPIED bucket holding key, or capacity if the key is absent.
+static inline size_t cstl_internal_umap_find(c_umap* m, void* key)
+{
+    size_t k_size = cstl_internal_datatype_size(m->key_type);
+    size_t index = umap_hash(key, m->key_type, m->capacity);
+
+    for(size_t probes = 0; probes < m->capacity; probes++)
+    {
+        c_umap_entry* b = &m->buckets[index];
+        if(b->status == CSTL_BUCKET_EMPTY) break;
+        if(b->status == CSTL_BUCKET_OCCUPIED && memcmp(b->key, key, k_size) == 0) return index;
+        index = (index + 1) % m->capacity;
+    }
+    return m->capacity;
+}
+
+//Insert function. Updates the value in place if the key already exists.
 //Usage: umap_insert(&map, &key, &value);
 static inline int umap_insert(c_umap* m, void* key, void* value)
 {
-    if(!m || !key || !value) return CSTL_ERROR_NULL_PTR;
+    if(!m || !key || !value || !m->buckets) return CSTL_ERROR_NULL_PTR;
 
-    //Load factor check to prevent infinite loops
-    //If the map is more than 70% full, linear probing becomes very slow.
-    //Therefore, resizing the map.
-    if(m->size >= m->capacity * 0.7)
+    size_t k_size = cstl_internal_datatype_size(m->key_type);
+    size_t v_size = cstl_internal_datatype_size(m->val_type);
+
+    size_t found = cstl_internal_umap_find(m, key);
+    if(found != m->capacity)
     {
-        if(umap_resize(m) != 0) return CSTL_ERROR_ALLOC_FAIL;
+        memcpy(m->buckets[found].value, value, v_size);
+        return CSTL_SUCCESS;
     }
 
-    size_t k_size = _get_datatype_size(m->key_type);
-    size_t v_size = _get_datatype_size(m->val_type);
+    //Keep OCCUPIED + DELETED below 70% of capacity so an EMPTY bucket always exists.
+    //Grow if live entries alone are past 35%; otherwise rehash at the same size to clear tombstones.
+    if((m->size + m->deleted + 1) * 10 > m->capacity * 7)
+    {
+        int status = ((m->size + 1) * 20 > m->capacity * 7) ? umap_resize(m) : cstl_internal_umap_rehash(m, m->capacity);
+        if(status != CSTL_SUCCESS) return status;
+    }
 
+    //Allocate both copies before touching the map, so a failure leaves it unchanged.
+    void* key_copy = CSTL_MALLOC(k_size);
+    void* value_copy = CSTL_MALLOC(v_size);
+    if(!key_copy || !value_copy)
+    {
+        CSTL_FREE(key_copy);
+        CSTL_FREE(value_copy);
+        return CSTL_ERROR_ALLOC_FAIL;
+    }
+    memcpy(key_copy, key, k_size);
+    memcpy(value_copy, value, v_size);
+
+    //The key is absent, so the first EMPTY or DELETED bucket on its probe path is free.
     size_t index = umap_hash(key, m->key_type, m->capacity);
-
-    int first_deleted = -1;
-
-    while(m->buckets[index].status != EMPTY)
+    while(m->buckets[index].status == CSTL_BUCKET_OCCUPIED)
     {
-        if(m->buckets[index].status == DELETED && first_deleted == -1) 
-        {
-            first_deleted = (int)index;
-        }
-        //Check if the key already exists (to update it)
-        if(m->buckets[index].status == OCCUPIED) 
-        {
-            if(memcmp(m->buckets[index].key, key, k_size) == 0) 
-            {
-                memcpy(m->buckets[index].value, value, v_size);
-                return CSTL_SUCCESS;
-            }
-        }
-        index = (index + 1) % m->capacity; //Move to the next available slot.
+        index = (index + 1) % m->capacity;
     }
-    
-    // Reuse deleted slot if found, else use the empty one
-    size_t insert_idx = (first_deleted != -1) ? (size_t)first_deleted : index;
 
-    m->buckets[insert_idx].key = malloc(k_size);
-    m->buckets[insert_idx].value = malloc(v_size);
-    if(!m->buckets[insert_idx].key || !m->buckets[insert_idx].value) return CSTL_ERROR_ALLOC_FAIL;
-
-    memcpy(m->buckets[insert_idx].key, key, k_size);
-    memcpy(m->buckets[insert_idx].value, value, v_size);
-    m->buckets[insert_idx].status = OCCUPIED;
+    if(m->buckets[index].status == CSTL_BUCKET_DELETED) m->deleted--;
+    m->buckets[index].key = key_copy;
+    m->buckets[index].value = value_copy;
+    m->buckets[index].status = CSTL_BUCKET_OCCUPIED;
     m->size++;
 
     return CSTL_SUCCESS;
 }
 
-//Function to retrieve the value stored at a key.
+//Function to retrieve the value stored at a key. Returns NULL if the key is absent.
 //Usage: int val = *(int*)umap_get(&map, &key);
 static inline void* umap_get(c_umap* m, void* key)
 {
     if(!m || !key || !m->buckets) return NULL;
 
-    size_t k_size = _get_datatype_size(m->key_type);
-
-    size_t index = umap_hash(key, m->key_type, m->capacity); //The starting hash index.
-    size_t start_index = index;
-
-    //Probing until we find the key or an empty slot.
-    while(m->buckets[index].status != EMPTY)
-    {
-        //If the slot is occupied, we check if the keys match
-        if(m->buckets[index].status == OCCUPIED)
-        {
-            //If keys match, return the pointer to the value stored at the key index.
-            if(memcmp(m->buckets[index].key, key, k_size) == 0)
-            {
-                return m->buckets[index].value;
-            }
-        }
-
-        //Move to the next slot circularly.
-        index = (index + 1) % m->capacity;
-
-        //If we reach to back to the starting index, that means that we have not found the key.
-        if(index == start_index) break;
-    }
-
-    return NULL;
+    size_t index = cstl_internal_umap_find(m, key);
+    return (index != m->capacity) ? m->buckets[index].value : NULL;
 }
 
 //Function to remove a key-value pair from the unordered_map.
 //Usage: umap_remove(&map, &key);
 static inline int umap_remove(c_umap* m, void* key)
 {
-    if(!m || !key) return CSTL_ERROR_NULL_PTR;
+    if(!m || !key || !m->buckets) return CSTL_ERROR_NULL_PTR;
 
-    size_t k_size = _get_datatype_size(m->key_type);
-    size_t index = umap_hash(key, m->key_type, m->capacity);
+    size_t index = cstl_internal_umap_find(m, key);
+    if(index == m->capacity) return CSTL_ERROR_NOT_FOUND;
 
-    size_t start = index;
+    CSTL_FREE(m->buckets[index].key);
+    CSTL_FREE(m->buckets[index].value);
+    m->buckets[index].key = NULL;
+    m->buckets[index].value = NULL;
+    m->buckets[index].status = CSTL_BUCKET_DELETED;
+    m->size--;
+    m->deleted++;
 
-    while(m->buckets[index].status != EMPTY)
-    {
-        if(m->buckets[index].status == OCCUPIED)
-        {
-            if(memcmp(m->buckets[index].key, key, k_size) == 0)
-            {
-                free(m->buckets[index].key);
-                free(m->buckets[index].value);
-
-                m->buckets[index].key = NULL;
-                m->buckets[index].value = NULL;
-
-                m->buckets[index].status = DELETED;
-                m->size--;
-
-                return CSTL_SUCCESS;
-            }
-        }
-        index = (index + 1) % m->capacity;
-        if(index == start) break;
-    }
-
-    return CSTL_ERROR_NOT_FOUND;
+    return CSTL_SUCCESS;
 }
 
-//Function to calculate the size of the unordered_map and return it.
-//Usage int x = umap_size(&map);
+//Function to return the number of key-value pairs in the map.
+//Usage: size_t x = umap_size(&map);
 static inline size_t umap_size(c_umap* m)
 {
-    if(!m) return 0;
-
-    return m->size;
+    return m ? m->size : 0;
 }
 
 //Function to free the memory allocated to the map, along with the key-value pairs.
@@ -237,28 +218,20 @@ static inline void umap_free(c_umap* m)
 {
     if(!m || !m->buckets) return;
 
-    for(size_t i=0;i<m->capacity;i++)
+    for(size_t i = 0; i < m->capacity; i++)
     {
-        if(m->buckets[i].status != EMPTY)
+        if(m->buckets[i].status == CSTL_BUCKET_OCCUPIED)
         {
-            if(m->buckets[i].key)
-            {
-                free(m->buckets[i].key);
-                m->buckets[i].key = NULL;
-            }
-            if(m->buckets[i].value)
-            {
-                free(m->buckets[i].value);
-                m->buckets[i].value = NULL;
-            }
+            CSTL_FREE(m->buckets[i].key);
+            CSTL_FREE(m->buckets[i].value);
         }
     }
 
-    free(m->buckets);
-
+    CSTL_FREE(m->buckets);
     m->buckets = NULL;
     m->size = 0;
-    m-> capacity = 0;
+    m->deleted = 0;
+    m->capacity = 0;
 }
 
 #endif
